@@ -948,6 +948,8 @@
                 <button class="map-btn edit-only pb-primary-soft" id="route-bot-pickups" type="button" style="display:none;">Pick ways up on the map</button>
                 <button class="map-btn" id="route-bot-copy" type="button" title="Copy the route in the bot's Import JSON format">Copy JSON</button>
                 <button class="map-btn" id="route-bot-download" type="button">Download</button>
+                <button class="map-btn" id="route-legacy-copy" type="button" title="Copy route in the legacy Cave bot format">Copy bot format</button>
+                <button class="map-btn" id="route-legacy-download" type="button">Download bot format</button>
                 <button class="map-btn mb0t-only" id="route-mb0t-copy" type="button" hidden title="Copy the route as an mb0t Cave preset - paste it in mb0t's Cave tab">Copy for mb0t</button>
                 <button class="map-btn mb0t-only" id="route-mb0t-download" type="button" hidden>Download for mb0t</button>
                 <button class="map-btn edit-only" id="route-bot-import-toggle" type="button" title="Paste a route from the bot">Import</button>
@@ -8335,6 +8337,30 @@ function botExport() {
   return { json: JSON.stringify({ version: 1, route: route }, null, 2), errors: botValidate(route) };
 }
 
+// Export the older Cave bot route file format: hunt / to_depot / from_depot.
+function legacyRouteExport() {
+  const hunt = routeState.points.map(function (p) {
+    const typeMap = {
+      "walk": "walk", "wait": "wait", "rope": "rope", "shovel": "shovel",
+      "magic-rope": "levitate", "ladder-up": "ladder", "stairs-up": "doors",
+      "use": "doors", "floor-down": "shovel"
+    };
+    const type = typeMap[p.t] || "walk";
+    let param = "", label = p.label || "";
+    if (type === "wait") {
+      param = "wait";
+      label = String((p.params && p.params.waitMs) || 1000);
+    } else if (type === "rope" || type === "shovel") {
+      const offset = p.params && p.params.targetOffset;
+      param = offset && offset !== "here" ? offset.toUpperCase() : "";
+    } else if (type === "doors") {
+      const offset = p.params && (p.params.targetOffset || p.params.transitionTarget);
+      param = offset && offset !== "auto" && offset !== "here" ? offset.toUpperCase() : "";
+    }
+    return { type: type, x: p.x, y: p.y, z: p.z, param: param, label: label };
+  });
+  return JSON.stringify({ hunt: hunt, to_depot: [], from_depot: [] }, null, 2);
+}
 // Accepts a bare waypoint array or an object with a "route" array (the
 // bot's own Copy output, settings ignored). Mirrors the bot's defaults:
 // missing position -> 0,0,7, unknown type -> walk.
@@ -9173,6 +9199,21 @@ function initMap() {
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
+  function legacyRouteDownload() {
+    if (!routeState.points.length || routeUnpickedBlock()) return;
+    const json = legacyRouteExport();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    a.download = (slugify(routeState.title || "") || "route") + "_legacy.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  document.getElementById("route-legacy-copy").addEventListener("click", function () {
+    if (!routeState.points.length || routeUnpickedBlock()) return;
+    botCopyText(legacyRouteExport(), this, "Copy bot format");
+    botRenderMessages("Copied " + routeState.points.length + " waypoints in the legacy hunt format.");
+  });
+  document.getElementById("route-legacy-download").addEventListener("click", legacyRouteDownload);
   botPathFlag = botPathFlagOn();
   try { localStorage.removeItem("minibia.flag.huntEst"); } catch (e) { /* the old #hunt-est flag, no longer used */ }
   rotWire();
