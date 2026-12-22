@@ -878,6 +878,8 @@
             <label class="pb-field"><span>Walk waypoints</span>
               <select id="path-bot-spacing">
                 <option value="0">None</option>
+                <option value="2">Every 2 tiles</option>
+                <option value="3">Every 3 tiles</option>
                 <option value="5">Every 5 tiles</option>
                 <option value="8">Every 8 tiles</option>
                 <option value="10" selected>Every 10 tiles</option>
@@ -936,6 +938,8 @@
                 <label class="route-bot-spacing edit-only">Walk waypoint every
                   <select id="route-bot-spacing">
                     <option value="0">none (floor changes only)</option>
+                    <option value="2">2 tiles</option>
+                    <option value="3">3 tiles</option>
                     <option value="5">5 tiles</option>
                     <option value="8">8 tiles</option>
                     <option value="10" selected>10 tiles</option>
@@ -1036,7 +1040,7 @@
                   <ol class="rot-story" id="rot-story"></ol>
                   <div class="route-actions">
                     <label class="route-bot-spacing">Walk waypoint every
-                      <select id="rot-spacing"><option value="0">none (floor changes only)</option><option value="5">5 tiles</option><option value="8">8 tiles</option><option value="12">12 tiles</option></select>
+                      <select id="rot-spacing"><option value="0">none (floor changes only)</option><option value="2">2 tiles</option><option value="3">3 tiles</option><option value="5">5 tiles</option><option value="8">8 tiles</option><option value="12">12 tiles</option></select>
                     </label>
                     <button class="map-btn pb-primary" id="rot-build" type="button">Find the way</button>
                   </div>
