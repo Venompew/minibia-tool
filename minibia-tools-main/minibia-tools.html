@@ -8347,9 +8347,14 @@ function legacyRouteExport() {
     };
     const type = typeMap[p.t] || "walk";
     let param = "", label = p.label || "";
+    let x = p.x, y = p.y;
     if (type === "walk") {
       const direction = p.params && p.params.standDirection;
-      param = direction && direction !== "here" ? direction.toUpperCase() : "";
+      const offset = direction && BOT_DIR_STEP[direction];
+      if (offset) {
+        x += offset[0];
+        y += offset[1];
+      }
     } else if (type === "wait") {
       param = "wait";
       label = String((p.params && p.params.waitMs) || 1000);
@@ -8360,7 +8365,7 @@ function legacyRouteExport() {
       const offset = p.params && (p.params.targetOffset || p.params.transitionTarget);
       param = offset && offset !== "auto" && offset !== "here" ? offset.toUpperCase() : "";
     }
-    return { type: type, x: p.x, y: p.y, z: p.z, param: param, label: label };
+    return { type: type, x: x, y: y, z: p.z, param: param, label: label };
   });
   return JSON.stringify({ hunt: hunt, to_depot: [], from_depot: [] }, null, 2);
 }
