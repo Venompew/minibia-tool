@@ -6011,7 +6011,7 @@ function drawPathOverlay(w, h) {
 // walking route, share as a link. The whole route lives in the URL hash
 // (#route=...) - no server, nothing stored. The map's "Route builder" mode;
 // a shared link opens it read-only, with "Edit a copy".
-const ROUTE_MAX_POINTS = 500, ROUTE_NOTE_MAX = 120, ROUTE_TITLE_MAX = 120;
+const ROUTE_MAX_POINTS = 1000, ROUTE_NOTE_MAX = 120, ROUTE_TITLE_MAX = 120;
 const routeState = { mode: "off", title: "", loop: false, points: [], legs: [], gen: 0, prepText: "", fromLink: false, open: new Set(), undoFill: null, dragIndex: null, dragMoved: false,
   history: [], insertAt: null, handles: [], dragInserted: false, autoFloor: [] };
 
